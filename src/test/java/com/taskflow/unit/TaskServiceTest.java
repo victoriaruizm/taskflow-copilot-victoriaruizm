@@ -17,6 +17,8 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -53,6 +55,26 @@ class TaskServiceTest {
     private com.taskflow.service.TaskService service;
 
     private static final Long PROYECTO = 1L;
+
+    @Nested
+    @DisplayName("vencidas")
+    class Vencidas {
+
+        @Test
+        void vencidas_devuelveSoloLasVencidasEnOrdenDeFecha() throws TaskValidationException {
+            LocalDate ayer = LocalDate.now().minusDays(1);
+            LocalDate haceDosDias = LocalDate.now().minusDays(2);
+            when(repository.findAll()).thenReturn(List.of(
+                    tareaConFecha(1L, "Vencida ayer", TaskStatus.IN_PROGRESS, ayer),
+                    tareaConFecha(2L, "Terminada", TaskStatus.DONE, haceDosDias),
+                    tareaConFecha(3L, "Sin fecha", TaskStatus.TODO, null),
+                    tareaConFecha(4L, "Vencida antes", TaskStatus.TODO, haceDosDias)));
+
+            List<Task> resultado = service.vencidas();
+
+            assertEquals(List.of(4L, 1L), resultado.stream().map(Task::getId).toList());
+        }
+    }
 
     @Nested
     @DisplayName("crear")
@@ -162,5 +184,10 @@ class TaskServiceTest {
         } catch (TaskValidationException e) {
             throw new IllegalStateException("dato de prueba inválido", e);
         }
+    }
+
+    private Task tareaConFecha(Long id, String title, TaskStatus status, LocalDate dueDate)
+            throws TaskValidationException {
+        return new Task(id, title, "desc", status, Priority.MED, PROYECTO, 5L, dueDate);
     }
 }
