@@ -77,6 +77,34 @@ class TaskServiceTest {
     }
 
     @Nested
+    @DisplayName("sinResponsable")
+    class SinResponsable {
+
+        @Test
+        void sinResponsable_filtraYOrdenaPorFechaConNulasAlFinal() throws TaskValidationException {
+            LocalDate hoy = LocalDate.now();
+            when(repository.findAll()).thenReturn(List.of(
+                    tareaConAssigneeYFecha(1L, "Sin responsable a 10 días", TaskStatus.TODO, null, hoy.plusDays(10)),
+                    tareaConAssigneeYFecha(2L, "Con responsable", TaskStatus.IN_PROGRESS, 5L, hoy.plusDays(1)),
+                    tareaConAssigneeYFecha(3L, "Sin responsable sin fecha", TaskStatus.DONE, null, null),
+                    tareaConAssigneeYFecha(4L, "Sin responsable a 2 días", TaskStatus.IN_PROGRESS, null, hoy.plusDays(2))));
+
+            List<Task> resultado = service.sinResponsable();
+
+            assertEquals(List.of(4L, 1L, 3L), resultado.stream().map(Task::getId).toList());
+        }
+
+        @Test
+        void sinResponsable_soloConTareasAsignadas_devuelveListaVacia() throws TaskValidationException {
+            when(repository.findAll()).thenReturn(List.of(
+                    tareaConAssigneeYFecha(1L, "Con responsable", TaskStatus.TODO, 5L, LocalDate.now().plusDays(1)),
+                    tareaConAssigneeYFecha(2L, "También con responsable", TaskStatus.DONE, 6L, null)));
+
+            assertEquals(List.of(), service.sinResponsable());
+        }
+    }
+
+    @Nested
     @DisplayName("crear")
     class Crear {
 
@@ -189,5 +217,10 @@ class TaskServiceTest {
     private Task tareaConFecha(Long id, String title, TaskStatus status, LocalDate dueDate)
             throws TaskValidationException {
         return new Task(id, title, "desc", status, Priority.MED, PROYECTO, 5L, dueDate);
+    }
+
+    private Task tareaConAssigneeYFecha(Long id, String title, TaskStatus status, Long assigneeId,
+                                        LocalDate dueDate) throws TaskValidationException {
+        return new Task(id, title, "desc", status, Priority.MED, PROYECTO, assigneeId, dueDate);
     }
 }
