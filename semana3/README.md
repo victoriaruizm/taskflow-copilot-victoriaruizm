@@ -29,9 +29,9 @@
 
 | # | Qué hizo mal el agente (archivo) | Quién lo detectó | Cómo quedó corregido |
 |---|---|---|---|
+| 1 | `Faltaban pruebas de aceptación para q=API, resultados vacíos (q=zzz), q con espacios y acceso sin token (401) — BusquedaTareasControllerTest.java.` | `El agente revisor, hallazgo #1 en revision.md.` | `Lo corrigió el agente tras un prompt de corrección: agregó esos casos y ajustó la configuración de seguridad del test. La primera configuración hizo fallar las 6 pruebas del slice; después ajustó el filtro y la suite pasó. Evidencia en correccion-revision.md. ` |
 
-
-**Lo que el agente hizo bien a la primera** (una o dos líneas): `El agente hizo bien todo a la primera`
+**Lo que el agente hizo bien a la primera** (una o dos líneas): `Implementó la búsqueda en el servicio y el endpoint, incluyendo recorte y validación de q, consulta al repositorio existente y orden alfabético. También creó las pruebas unitarias y los casos básicos del controlador; el revisor pidió completar los casos adicionales de aceptación.`
 
 ## 5. Comprobaciones REST
 
